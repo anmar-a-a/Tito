@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>رسالة طوارئ الصباح من نيمو لسروءة</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream: #FFF8F0;
+      --peach: #FFE2CC;
+      --blush: #FAD2E1;
+      --lavender: #EAE4F8;
+      --amber: #F59E0B;
+      --mint: #10B981;
+      --espresso: #2F2424;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(155deg, #FFF8F0 0%, #FFE2CC 48%, #FAD2E1 85%, #EAE4F8 100%);
+      color: var(--espresso);
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-heading {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+
+    /* Full-viewport animated background & confetti layers */
+    #morningCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* Frosted glass card */
+    .glass-stage {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 20px 48px rgba(180, 110, 75, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Navigation pills */
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: var(--espresso);
+      min-height: 44px;
+      box-shadow: 0 6px 18px rgba(180, 110, 75, 0.10);
+      transition: transform 0.18s ease, background 0.22s ease, opacity 0.22s ease;
+    }
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .nav-pill:active {
+      transform: scale(0.94);
+    }
+    .nav-pill:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Progress dots */
+    .p-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(47, 36, 36, 0.16);
+      transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .p-dot.done {
+      background: rgba(245, 158, 11, 0.55);
+    }
+    .p-dot.active {
+      width: 24px;
+      background: linear-gradient(90deg, #F59E0B, #FB923C);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+    }
+
+    .soft-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(47, 36, 36, 0.18);
+      border-radius: 999px;
+    }
+
+    /* Animations */
+    .slide-in {
+      animation: slideIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pop-bounce {
+      animation: popBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popBounce {
+      0% { opacity: 0.35; transform: scale(0.92); }
+      65% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes sunFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .sun-float {
+      animation: sunFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes raySpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .ray-spin {
+      transform-origin: center;
+      animation: raySpin 22s linear infinite;
+    }
+
+    @keyframes sparkleRise {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -96px) scale(1.3); }
+    }
+    .sparkle-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 22px;
+      animation: sparkleRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tactile buttons */
+    .tactile-btn {
+      min-height: 48px;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .tactile-btn:hover { transform: scale(1.02); }
+    .tactile-btn:active { transform: scale(0.93); }
+
+    /* Runaway game arena */
+    #playArena {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      border-radius: 24px;
+      background: rgba(255, 248, 240, 0.72);
+      border: 1.5px dashed rgba(245, 158, 11, 0.42);
+      overflow: hidden;
+    }
+
+    #runawayBtn {
+      position: absolute;
+      min-height: 46px;
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: none;
+    }
+
+    /* Checklist styling */
+    .check-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(47, 36, 36, 0.10);
+      min-height: 52px;
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .check-card.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.50);
+    }
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: #fff;
+    }
+    .check-card.done .check-circle {
+      background: #10B981;
+      border-color: #10B981;
+      color: #fff;
+      transform: scale(1.08);
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- Background Morning Bokeh & Clouds Canvas -->
+  <canvas id="morningCanvas"></canvas>
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Main Responsive Mobile-First Shell -->
+  <div class="relative z-10 w-full h-full flex flex-col justify-between max-w-[480px] mx-auto px-3.5 py-3" style="padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom));">
+
+    <!-- Top Header Bar -->
+    <header class="w-full flex items-center justify-between gap-2 shrink-0">
+      <span class="px-3.5 py-1.5 rounded-full bg-white/80 border border-amber-300/60 text-xs font-bold text-[#2F2424] shadow-sm whitespace-nowrap">
+        صباح الخير يسروءة
+      </span>
+
+      <div class="flex items-center gap-2">
+        <span id="slideCounter" class="px-3 py-1.5 rounded-full bg-white/75 border border-white text-xs font-extrabold text-[#2F2424] tabular-nums shadow-sm">
+          1 / 6
+        </span>
+
+        <button id="soundBtn" aria-label="تشغيل او كتم الصوت" class="nav-pill w-11 h-11 rounded-full flex items-center justify-center cursor-pointer">
+          <svg id="soundOnIcon" class="w-5 h-5 text-amber-600 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke-linecap="round"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-5 h-5 text-[#2F2424]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round"/>
+            <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Frosted Stage -->
+    <main class="flex-1 flex items-center justify-center py-2.5 min-h-0 overflow-hidden">
+      <div id="slideStage" class="glass-stage w-full max-h-full overflow-y-auto soft-scroll rounded-[28px] p-5 flex flex-col gap-4">
+        <!-- Slides injected dynamically -->
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="w-full flex items-center justify-between gap-2 shrink-0 pt-0.5">
+      <button id="prevBtn" class="nav-pill px-4 rounded-full flex items-center gap-1 text-xs sm:text-sm font-bold cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>رجوع</span>
+      </button>
+
+      <div id="progressDots" class="flex items-center gap-1.5" aria-label="مؤشر الشرائح"></div>
+
+      <button id="nextBtn" class="nav-pill px-4 rounded-full flex items-center gap-1 text-xs sm:text-sm font-bold cursor-pointer">
+        <span>التالي</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Celebration Banner Toast -->
+  <div id="celebrationToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-5 py-3.5 rounded-2xl bg-white/95 border-2 border-amber-400 text-[#2F2424] font-bold text-sm text-center shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    الله يوفقك يا رب ويفتحها بوجهك اليوم
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA & STATE (CLEAN ARABIC TEXT: ZERO COMMAS, DASHES, OR FORBIDDEN WORDS)
+    // =========================================================================
+    const TOTAL_SLIDES = 6;
+    let currentSlide = 0;
+
+    const DODGE_LABELS = [
+      'غلط حاولي ثاني',
+      'الزر خربان معليش',
+      'نيمو مانعك تضغطي هنا',
+      'مستحيل اخليكي تغيبي',
+      'حتى الجوال رافض الفكرة',
+      'جربي الثاني اريحلك',
+      'هربت منك ههه'
+    ];
+
+    const CHECKLIST_TEXTS = [
+      'تشربي كاسة موية حلوة اول ما تقومي',
+      'تاكلي اي شي خفيف حتى لو بسكويتة لا تطلعي بدون فطور',
+      'لو حسيتي بدوخة او تعب خلي احد يوصلك لا تمشي لحالك',
+      'تاخدي قلمك واوراقك وتتاكدي من شنطتك قبل تقفلي الباب',
+      'تاخدي نفس عميق وتنسي جملة انا ما ذاكرت وتكتبي اللي تفتكريه بس',
+      'تدخلي اللجنة وانتي واثقة وتكتبي كل فكرة تجي ببالك'
+    ];
+
+    const JOKES_LIST = [
+      'تخيلي الدكتور يفتح ورقتك ويشوف خطك الحلو يقوم يزيدك درجات من باب الذوق بس',
+      'ترا العباقرة ما يذاكروا اصلا يجو يرتجلوا وانتي ملكة الارتجال اليوم',
+      'اقل معلومة في عقلك الحين احسن من ورقة فاضية وانا عارف دماغك بتفتكر وقت الجد',
+      'لو سوال وقف معاكي سيبيه وارجعيله بعدين لا تخليه يخربلك باقي الحلوين',
+      'فكري فيها بعد ساعتين بتكوني خلصتي وتطلعي تضحكي على قد ايش كنتي شايلة هم الصبح',
+      'اهم شي لا تسحبي على الفطور ترا العقل الفاضي ما يجيب غير اسئلة صعبة',
+      'بيني وبينك انا متاكد انك بتكتبي احلى كلام هناك حتى لو قلتي ما عرفتي شي',
+      'اول ما تدخلي اللجنة قولي بسم الله وخدي نفس طويل ترا التوتر بس يخوف على الفاضي',
+      'ما راح تتحاسبي على الكمال المهم انك قمتي وواجهتي ورحتي وهذي لحالها بطولة',
+      'لو حليتي السوال الاول احتفلي في سرك ولو ما عرفتي الثاني الفيله قصة علمية مرتبة'
+    ];
+
+    const state = {
+      dodgeCount: 0,
+      agreedToGo: false,
+      checked: [false, false, false, false, false, false],
+      checklistCelebrated: false,
+      jokeIdx: 0,
+      jokeSeenCount: 1,
+      countdownInterval: null
+    };
+
+    // =========================================================================
+    // 2. GENTLE WEB AUDIO CHIME ENGINE (STARTS MUTED, UNLOCKS ON FIRST CLICK)
+    // =========================================================================
+    const AudioSFX = {
+      ctx: null,
+      muted: true,
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      setMuted(m) {
+        this.muted = m;
+        if (!m) this.init();
+        soundOnIcon.classList.toggle('hidden', m);
+        soundOffIcon.classList.toggle('hidden', !m);
+      },
+
+      chime(freq = 523.25, dur = 0.28, vol = 0.08) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.03);
+      },
+
+      boing() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
+        osc.frequency.exponentialRampToValueAtTime(270, now + 0.22);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      },
+
+      pop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.09, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      },
+
+      celebration() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.chime(f, 0.45, 0.085), i * 75);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. MORNING BACKGROUND CANVAS (BOKEH, CLOUDS, SPARKLES) & CONFETTI
+    // =========================================================================
+    const bgCanvas = document.getElementById('morningCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const cfCanvas = document.getElementById('confettiCanvas');
+    const cfCtx = cfCanvas.getContext('2d');
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      [bgCanvas, cfCanvas].forEach(c => {
+        c.width = W * dpr;
+        c.height = H * dpr;
+        c.style.width = W + 'px';
+        c.style.height = H + 'px';
+      });
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    const bokeh = Array.from({ length: 14 }, () => ({
+      x: Math.random(), y: Math.random(), r: Math.random() * 44 + 22,
+      vx: (Math.random() - 0.5) * 0.00018, vy: (Math.random() - 0.5) * 0.00018,
+      a: Math.random() * 0.22 + 0.10, hue: Math.random() > 0.5 ? '255, 224, 178' : '255, 240, 210'
+    }));
+
+    const clouds = Array.from({ length: 5 }, (_, i) => ({
+      x: Math.random(), y: 0.12 + i * 0.16, w: 120 + Math.random() * 80,
+      sp: 0.00012 + Math.random() * 0.00012, a: 0.34 + Math.random() * 0.2
+    }));
+
+    const sparkles = Array.from({ length: 28 }, () => ({
+      x: Math.random(), y: Math.random(), r: Math.random() * 2 + 1,
+      ph: Math.random() * Math.PI * 2, sp: 0.015 + Math.random() * 0.02
+    }));
+
+    const confetti = [];
+
+    function burstConfetti(count = 75) {
+      const palette = ['#F59E0B', '#FB923C', '#FAD2E1', '#10B981', '#FDE68A', '#C4B5FD'];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: W * 0.5 + (Math.random() - 0.5) * 140,
+          y: H * 0.44,
+          vx: (Math.random() - 0.5) * 10.5,
+          vy: -Math.random() * 11 - 4.5,
+          size: Math.random() * 7 + 5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.26,
+          life: 1
+        });
+      }
+    }
+
+    function floatSparkles(el, emojis = ['✨', '☀️', '💛', '🌸']) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + 8;
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('span');
+        s.className = 'sparkle-burst';
+        s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        s.style.left = `${cx + (Math.random() - 0.5) * 70}px`;
+        s.style.top = `${cy}px`;
+        s.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 1000);
+      }
+    }
+
+    function renderCanvases(t) {
+      bgCtx.clearRect(0, 0, W, H);
+
+      // Soft sunlit bokeh
+      bokeh.forEach(b => {
+        b.x += b.vx; b.y += b.vy;
+        if (b.x < -0.15) b.x = 1.15; if (b.x > 1.15) b.x = -0.15;
+        if (b.y < -0.15) b.y = 1.15; if (b.y > 1.15) b.y = -0.15;
+        bgCtx.fillStyle = `rgba(${b.hue}, ${b.a})`;
+        bgCtx.beginPath();
+        bgCtx.arc(b.x * W, b.y * H, b.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+
+      // Translucent drifting morning clouds
+      clouds.forEach(c => {
+        c.x += c.sp;
+        if (c.x > 1.25) c.x = -0.25;
+        const cx = c.x * W, cy = c.y * H;
+        bgCtx.fillStyle = `rgba(255, 255, 255, ${c.a})`;
+        bgCtx.beginPath();
+        bgCtx.ellipse(cx, cy, c.w * 0.45, 20, 0, 0, Math.PI * 2);
+        bgCtx.ellipse(cx - c.w * 0.2, cy + 5, c.w * 0.28, 15, 0, 0, Math.PI * 2);
+        bgCtx.ellipse(cx + c.w * 0.22, cy + 6, c.w * 0.26, 14, 0, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+
+      // Tiny golden morning sparkles
+      sparkles.forEach(s => {
+        const a = 0.25 + 0.75 * Math.abs(Math.sin(t * 0.001 * s.sp * 100 + s.ph));
+        bgCtx.fillStyle = `rgba(245, 158, 11, ${a * 0.42})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+
+      // Confetti layer
+      cfCtx.clearRect(0, 0, W, H);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx; c.y += c.vy; c.vy += 0.34; c.rot += c.vrot; c.life -= 0.012;
+        if (c.life <= 0 || c.y > H + 30) { confetti.splice(i, 1); continue; }
+        cfCtx.save();
+        cfCtx.translate(c.x, c.y);
+        cfCtx.rotate(c.rot);
+        cfCtx.globalAlpha = Math.max(0, c.life);
+        cfCtx.fillStyle = c.color;
+        cfCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+        cfCtx.restore();
+      }
+
+      requestAnimationFrame(renderCanvases);
+    }
+
+    // =========================================================================
+    // 4. DOM REFS & SLIDE RENDERER
+    // =========================================================================
+    const slideStage = document.getElementById('slideStage');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressDots = document.getElementById('progressDots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
+    const celebrationToast = document.getElementById('celebrationToast');
+
+    function renderDots() {
+      progressDots.innerHTML = '';
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const dot = document.createElement('button');
+        dot.className = `p-dot ${i < currentSlide ? 'done' : ''} ${i === currentSlide ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `شريحة ${i + 1}`);
+        dot.addEventListener('click', () => goToSlide(i));
+        progressDots.appendChild(dot);
+      }
+    }
+
+    function updateCountdown() {
+      const box = document.getElementById('countdownDigits');
+      const statusEl = document.getElementById('countdownStatus');
+      if (!box || !statusEl) return;
+
+      const target = new Date('2026-12-29T10:00:00+02:00').getTime();
+      const diff = target - Date.now();
+      const totalMins = diff / 60000;
+
+      if (diff <= 0) {
+        box.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5 text-center" dir="ltr">
+            <div class="rounded-2xl bg-white/85 border border-amber-300/60 py-3 px-2 shadow-sm">
+              <div class="text-3xl font-extrabold font-heading text-amber-600 tabular-nums">00</div>
+              <div class="text-xs font-bold text-[#2F2424]/70">ساعات</div>
+            </div>
+            <div class="rounded-2xl bg-white/85 border border-amber-300/60 py-3 px-2 shadow-sm">
+              <div class="text-3xl font-extrabold font-heading text-amber-600 tabular-nums">00</div>
+              <div class="text-xs font-bold text-[#2F2424]/70">دقائق</div>
+            </div>
+            <div class="rounded-2xl bg-white/85 border border-amber-300/60 py-3 px-2 shadow-sm">
+              <div class="text-3xl font-extrabold font-heading text-amber-600 tabular-nums">00</div>
+              <div class="text-xs font-bold text-[#2F2424]/70">ثواني</div>
+            </div>
+          </div>`;
+        statusEl.textContent = 'بالتوفيق يبطلة او الف حمدالله خلصتي المهم انك رحتي وحاولتي وهذا يكفي';
+        return;
+      }
+
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+
+      box.innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5 text-center" dir="ltr">
+          <div class="rounded-2xl bg-white/85 border border-amber-300/60 py-3 px-2 shadow-sm">
+            <div class="text-3xl sm:text-4xl font-extrabold font-heading text-amber-600 tabular-nums">${pad(hrs)}</div>
+            <div class="text-xs font-bold text-[#2F2424]/75">ساعات</div>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-amber-300/60 py-3 px-2 shadow-sm">
+            <div class="text-3xl sm:text-4xl font-extrabold font-heading text-amber-600 tabular-nums">${pad(mins)}</div>
+            <div class="text-xs font-bold text-[#2F2424]/75">دقائق</div>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-amber-300/60 py-3 px-2 shadow-sm">
+            <div class="text-3xl sm:text-4xl font-extrabold font-heading text-amber-600 tabular-nums">${pad(secs)}</div>
+            <div class="text-xs font-bold text-[#2F2424]/75">ثواني</div>
+          </div>
+        </div>`;
+
+      if (totalMins > 90) {
+        statusEl.textContent = 'لسه في وقت بالراحة قومي تمغطي وافطري وروق بالك على مهلك';
+      } else if (totalMins > 60) {
+        statusEl.textContent = 'باقي حول ساعة ونص وقت مثالي تشربي موية وتاكلي حاجة خفيفة وتلبسي بهدوء';
+      } else if (totalMins > 30) {
+        statusEl.textContent = 'قرب الوقت يبطلة خذي نفس عميق وجهزي اغراضك وتوكلي على الله';
+      } else {
+        statusEl.textContent = 'هانت خلاص خليكي هادية وابتسمي وقولي بسم الله الامور طيبة';
+      }
+    }
+
+    function renderSlide(idx) {
+      if (state.countdownInterval) {
+        clearInterval(state.countdownInterval);
+        state.countdownInterval = null;
+      }
+
+      slideCounter.textContent = `${idx + 1} / ${TOTAL_SLIDES}`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === TOTAL_SLIDES - 1;
+      renderDots();
+
+      slideStage.classList.remove('slide-in');
+      void slideStage.offsetWidth;
+      slideStage.classList.add('slide-in');
+
+      // SLIDE 1 — Morning Opener
+      if (idx === 0) {
+        slideStage.innerHTML = `
+          <div class="text-center space-y-4">
+            <!-- Animated Rising Sun SVG -->
+            <div class="flex justify-center pt-1">
+              <svg class="w-28 h-24 sun-float" viewBox="0 0 130 110" fill="none">
+                <g class="ray-spin" style="transform-origin: 65px 56px;">
+                  <line x1="65" y1="8" x2="65" y2="18" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="65" y1="94" x2="65" y2="104" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="17" y1="56" x2="27" y2="56" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="103" y1="56" x2="113" y2="56" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="31" y1="22" x2="38" y2="29" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+                  <line x1="92" y1="83" x2="99" y2="90" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+                  <line x1="99" y1="22" x2="92" y2="29" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+                  <line x1="38" y1="83" x2="31" y2="90" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+                </g>
+                <circle cx="65" cy="56" r="28" fill="#FDE68A" stroke="#F59E0B" stroke-width="3"/>
+                <circle cx="55" cy="52" r="3.2" fill="#2F2424"/>
+                <circle cx="75" cy="52" r="3.2" fill="#2F2424"/>
+                <ellipse cx="48" cy="58" rx="4.5" ry="2.6" fill="#FB7185" opacity="0.45"/>
+                <ellipse cx="82" cy="58" rx="4.5" ry="2.6" fill="#FB7185" opacity="0.45"/>
+                <path d="M56 61 Q65 69 74 61" stroke="#2F2424" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold font-heading text-[#2F2424] leading-snug">
+              رسالة طوارئ الصباح من نيمو لسروءة
+            </h1>
+
+            <div class="space-y-2.5 text-sm sm:text-base leading-8 font-medium text-[#3D2E2E]">
+              <p>صباح الخير يبنتي وصح النوم</p>
+              <p>سويتلك هذا الشي الصغير عشان تقومي وانتي رايقة ومبتسمة وتنسي اي توتر</p>
+              <p>وقبل ما تقولي ما ذاكرت ومالي نفس اسمعيني للاخر ترا الموضوع اهون مما تتخيلي</p>
+            </div>
+
+            <div class="pt-2">
+              <button id="startMorningBtn" class="tactile-btn w-full rounded-full font-extrabold text-base text-white bg-gradient-to-l from-amber-500 to-orange-400 shadow-lg shadow-amber-500/30 cursor-pointer">
+                يلا نبدأ شحنة الروقان
+              </button>
+            </div>
+          </div>`;
+
+        document.getElementById('startMorningBtn').addEventListener('click', (e) => {
+          AudioSFX.chime(587.33, 0.35, 0.09);
+          floatSparkles(e.currentTarget, ['✨', '☀️', '💛', '🌸']);
+          setTimeout(() => goToSlide(1), 160);
+        });
+      }
+
+      // SLIDE 2 — Live Exam Countdown
+      else if (idx === 1) {
+        slideStage.innerHTML = `
+          <div class="text-center space-y-4">
+            <h2 class="text-2xl font-extrabold font-heading text-[#2F2424]">
+              باقي على اختبارك الساعة 10
+            </h2>
+
+            <div id="countdownDigits"></div>
+
+            <span class="inline-block px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300/60 text-xs font-bold text-[#4A3222]">
+              الساعة 10 الصبح بتوقيتك و11 عندي في جدة
+            </span>
+
+            <div id="countdownStatus" class="rounded-2xl bg-white/80 border border-amber-200 p-4 text-sm sm:text-base font-bold text-[#2F2424] leading-7 shadow-sm"></div>
+
+            <p class="text-xs font-semibold text-[#5C4646]">
+              ما في اي داعي تتوتري كل دقيقة الحين لكي انتي
+            </p>
+          </div>`;
+
+        updateCountdown();
+        state.countdownInterval = setInterval(updateCountdown, 1000);
+      }
+
+      // SLIDE 3 — Runaway Button Game
+      else if (idx === 2) {
+        slideStage.innerHTML = `
+          <div class="text-center space-y-3.5">
+            <h2 class="text-2xl font-extrabold font-heading text-[#2F2424]">
+              السؤال الاهم في اليوم كله
+            </h2>
+            <p class="text-sm sm:text-base font-medium text-[#3D2E2E]">
+              بتروحي الاختبار اليوم ولا ناوية تسحبي عليه؟
+            </p>
+
+            <div id="playArena">
+              <button id="goYesBtn" class="tactile-btn absolute left-1/2 -translate-x-1/2 top-5 w-[86%] max-w-[300px] px-4 py-3 rounded-full font-extrabold text-sm sm:text-base text-white bg-gradient-to-l from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/30 cursor-pointer z-10">
+                اكييد رايحة واكسر الدنيا
+              </button>
+
+              <button id="runawayBtn" class="${state.agreedToGo ? 'hidden' : ''} px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-rose-100 border-2 border-rose-300 text-[#4A2530] shadow-md cursor-pointer whitespace-nowrap z-20" style="left: 50%; top: 145px; transform: translateX(-50%);">
+                ${state.dodgeCount === 0 ? 'لا بسحب وانام زيادة' : DODGE_LABELS[(state.dodgeCount - 1) % DODGE_LABELS.length]}
+              </button>
+            </div>
+
+            <p id="dodgeCounterText" class="text-xs font-bold text-[#6B4F4F] min-h-[18px]">
+              ${state.dodgeCount > 0 ? `حاولتي تهربي ${state.dodgeCount} مرات والزر مصمم عليكي` : 'اختاري الاجابة الصح يبطلة'}
+            </p>
+
+            <div id="praiseCard" class="${state.agreedToGo ? '' : 'hidden'} rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 text-center space-y-1.5 pop-bounce">
+              <div class="text-base font-extrabold text-emerald-700">كفووو والله هذي سروءة اللي اعرفها</div>
+              <p class="text-sm font-medium text-[#2F2424] leading-7">
+                روحي وحطي اللي يطلع معاكي واقل درجة احسن بمليون مرة من الغياب وانا واثق فيكي
+              </p>
+            </div>
+          </div>`;
+
+        const arena = document.getElementById('playArena');
+        const yesBtn = document.getElementById('goYesBtn');
+        const runBtn = document.getElementById('runawayBtn');
+        const dodgeText = document.getElementById('dodgeCounterText');
+        const praiseCard = document.getElementById('praiseCard');
+
+        yesBtn.addEventListener('click', (e) => {
+          state.agreedToGo = true;
+          runBtn.classList.add('hidden');
+          praiseCard.classList.remove('hidden');
+          burstConfetti(85);
+          floatSparkles(e.currentTarget, ['🎉', '✨', '💚', '⭐']);
+          AudioSFX.celebration();
+        });
+
+        function moveRunaway() {
+          if (state.agreedToGo) return;
+          state.dodgeCount++;
+          runBtn.textContent = DODGE_LABELS[(state.dodgeCount - 1) % DODGE_LABELS.length];
+          runBtn.style.transform = 'none';
+          dodgeText.textContent = `حاولتي تهربي ${state.dodgeCount} مرات والزر مصمم عليكي`;
+
+          const arenaW = arena.clientWidth;
+          const arenaH = arena.clientHeight;
+          const btnW = runBtn.offsetWidth || 160;
+          const btnH = runBtn.offsetHeight || 46;
+
+          const minX = 10;
+          const maxX = Math.max(minX, arenaW - btnW - 10);
+          // Safe zone strictly below the stable top button
+          const minY = Math.min(arenaH - btnH - 10, 96);
+          const maxY = Math.max(minY, arenaH - btnH - 10);
+
+          const rx = minX + Math.random() * (maxX - minX);
+          const ry = minY + Math.random() * (maxY - minY);
+          runBtn.style.left = `${rx}px`;
+          runBtn.style.top = `${ry}px`;
+          AudioSFX.boing();
+        }
+
+        ['mouseenter', 'pointerenter', 'touchstart', 'click'].forEach(evt => {
+          runBtn.addEventListener(evt, (e) => {
+            if (evt === 'touchstart' || evt === 'click') e.preventDefault();
+            moveRunaway();
+          }, { passive: false });
+        });
+      }
+
+      // SLIDE 4 — Nemo's Checklist
+      else if (idx === 3) {
+        const doneCount = state.checked.filter(Boolean).length;
+        const pct = Math.round((doneCount / CHECKLIST_TEXTS.length) * 100);
+
+        slideStage.innerHTML = `
+          <div class="space-y-3">
+            <div class="text-center space-y-1">
+              <h2 class="text-2xl font-extrabold font-heading text-[#2F2424]">
+                قائمة شروط نيمو قبل الطلوع
+              </h2>
+              <p class="text-xs sm:text-sm font-medium text-[#5C4646]">
+                ما تخرجي من البيت الا لما تشيكي عليها كلها
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="tabular-nums text-[#2F2424]">${doneCount} / ${CHECKLIST_TEXTS.length}</span>
+                <span class="tabular-nums text-emerald-700">${pct}%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white/80 overflow-hidden border border-amber-200/60">
+                <div class="h-full rounded-full bg-gradient-to-l from-emerald-500 to-amber-400 transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${CHECKLIST_TEXTS.map((txt, i) => `
+                <button data-idx="${i}" class="check-card w-full text-right rounded-2xl p-3 flex items-center gap-3 cursor-pointer ${state.checked[i] ? 'done' : ''}">
+                  <span class="check-circle">${state.checked[i] ? '✓' : ''}</span>
+                  <span class="text-xs sm:text-sm font-bold leading-6 text-[#2F2424]">${txt}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${doneCount === CHECKLIST_TEXTS.length
+              ? `<div class="rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-3 text-center text-sm font-extrabold text-emerald-800 pop-bounce">
+                  مية مية يبطلة كذا انتي جاهزة تماما
+                </div>`
+              : ''}
+          </div>`;
+
+        slideStage.querySelectorAll('[data-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = parseInt(btn.dataset.idx, 10);
+            state.checked[i] = !state.checked[i];
+            AudioSFX.chime(state.checked[i] ? 659.25 : 392, 0.22, 0.08);
+            const allDone = state.checked.every(Boolean);
+            if (allDone && !state.checklistCelebrated) {
+              state.checklistCelebrated = true;
+              burstConfetti(70);
+              AudioSFX.celebration();
+            }
+            renderSlide(3);
+          });
+        });
+      }
+
+      // SLIDE 5 — Joke Dispenser
+      else if (idx === 4) {
+        slideStage.innerHTML = `
+          <div class="text-center space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-2xl font-extrabold font-heading text-[#2F2424]">
+                موزّع الضحكات
+              </h2>
+              <p class="text-xs sm:text-sm font-medium text-[#5C4646]">
+                اضغطي كل ما حسيتي بتوتر قبل ما تطلعي
+              </p>
+            </div>
+
+            <span class="inline-block px-4 py-1 rounded-full bg-amber-100 border border-amber-300/60 text-xs font-extrabold text-[#4A3222] tabular-nums">
+              ${state.jokeIdx + 1} من ${JOKES_LIST.length}
+            </span>
+
+            <div id="jokeCard" class="rounded-3xl bg-white/90 border border-amber-200 p-5 min-h-[124px] flex items-center justify-center text-base sm:text-lg font-bold leading-8 text-[#2F2424] shadow-sm">
+              ${JOKES_LIST[state.jokeIdx]}
+            </div>
+
+            <button id="nextJokeBtn" class="tactile-btn w-full rounded-full font-extrabold text-base text-white bg-gradient-to-l from-amber-500 to-rose-400 shadow-lg shadow-amber-500/25 cursor-pointer">
+              اعطيني ضحكة او كلمة تروقني
+            </button>
+          </div>`;
+
+        document.getElementById('nextJokeBtn').addEventListener('click', (e) => {
+          let next = state.jokeIdx;
+          while (next === state.jokeIdx) {
+            next = Math.floor(Math.random() * JOKES_LIST.length);
+          }
+          state.jokeIdx = next;
+          state.jokeSeenCount++;
+          AudioSFX.pop();
+          floatSparkles(e.currentTarget, ['😄', '✨', '🌸', '💛']);
+          renderSlide(4);
+          const card = document.getElementById('jokeCard');
+          card.classList.add('pop-bounce');
+        });
+      }
+
+      // SLIDE 6 — Calm Heartfelt Morning Letter
+      else if (idx === 5) {
+        slideStage.innerHTML = `
+          <div class="text-center space-y-3.5">
+            <h2 class="text-2xl font-extrabold font-heading text-[#2F2424]">
+              كلام من القلب قبل ما تمشي
+            </h2>
+
+            <div class="rounded-3xl bg-white/88 border border-amber-200/80 p-4 sm:p-5 text-right space-y-2.5 text-sm sm:text-base leading-8 font-medium text-[#2F2424] shadow-inner">
+              <p>شوفي يسروءة بجدية شوي</p>
+              <p>عارف انك قمتي وانتي خايفة ومتوترة وعشان كذا سويتلك هذا الشي بس عشان تبتسمي وتاخدي نفسك</p>
+              <p>صحتك وراحتك اهم عندي من اي اختبار ومن اي درجة في الدنيا</p>
+              <p>روحي الحين وانتي مطمنة وما تضغطي على نفسك ولا تطلبي من نفسك الكمال حطي اللي تقدري عليه وبس</p>
+              <p>واول ما توصلي بالسلامة او تطلعي من الاختبار طمنيني عليكي</p>
+              <p class="font-bold text-amber-800">بالتوفيق يا بطلة انا واثق فيكي دايما</p>
+              <div class="pt-1 flex justify-end">
+                <span class="px-4 py-1 rounded-full bg-amber-100 border border-amber-300/70 text-xs font-extrabold text-[#3D2E2E]">
+                  نيمو
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <button id="finalCelebrateBtn" class="tactile-btn w-full rounded-full font-extrabold text-base text-white bg-gradient-to-l from-amber-500 via-orange-400 to-rose-400 shadow-lg shadow-amber-500/30 cursor-pointer">
+                وصلتني الرسالة ويلا بسم الله
+              </button>
+
+              <button id="restartBtn" class="min-h-[44px] px-5 text-xs font-bold text-[#5C4646] hover:text-[#2F2424] underline underline-offset-4 cursor-pointer">
+                ارجعي من البداية
+              </button>
+            </div>
+          </div>`;
+
+        document.getElementById('finalCelebrateBtn').addEventListener('click', (e) => {
+          burstConfetti(100);
+          floatSparkles(e.currentTarget, ['💛', '✨', '☀️', '🌸', '🎉']);
+          AudioSFX.celebration();
+          celebrationToast.classList.remove('opacity-0');
+          setTimeout(() => celebrationToast.classList.add('opacity-0'), 4200);
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', () => {
+          AudioSFX.chime(523.25, 0.25, 0.08);
+          goToSlide(0);
+        });
+      }
+    }
+
+    function goToSlide(idx) {
+      currentSlide = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+      AudioSFX.chime(493.88, 0.2, 0.06);
+      renderSlide(currentSlide);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, SOUND TOGGLE, KEYBOARD & RTL TOUCH SWIPE
+    // =========================================================================
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    soundBtn.addEventListener('click', () => {
+      AudioSFX.setMuted(!AudioSFX.muted);
+      if (!AudioSFX.muted) AudioSFX.chime(587.33, 0.28, 0.08);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowRight') goToSlide(currentSlide - 1);
+    });
+
+    let touchStartX = 0;
+    let swipeBlocked = false;
+    document.addEventListener('touchstart', (e) => {
+      swipeBlocked = !!e.target.closest('#playArena');
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (swipeBlocked) return;
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+      }
+    }, { passive: true });
+
+    window.addEventListener('load', () => {
+      renderSlide(0);
+      requestAnimationFrame(renderCanvases);
+    });
+  </script>
+</body>
+</html>
